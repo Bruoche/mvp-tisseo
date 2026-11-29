@@ -1,16 +1,19 @@
-# This workflow will build a golang project
+# Build the Go back-end on every push/PR, and publish it as a GitHub Release
+# asset when a version tag (v*) is pushed, so Ansible can download it.
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-go
 
-name: Go 
+name: Go
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
-
+permissions:
+  contents: read
 env:
-  GOOS: linux 
-  GOARCH: amd64 
+  GOOS: linux
+  GOARCH: amd64
   CGO_ENABLED: 0
 jobs:
   build:
@@ -18,9 +21,41 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - name: Set up Go
-      uses: actions/setup-go@v4
+      uses: actions/setup-go@v5
       with:
-        go-version: '1.27.4'
+        go-version-file: back/go.mod
+        cache-dependency-path: back/go.sum
     - name: Build
       working-directory: ./back
-      run: go build -v -ldflags="-s -w" -o tisseo-back ./cmd/tisseo
+      run: go build -v -trimpath -ldflags="-s -w" -o tisseo-back ./cmd/tisseo
+    - name: Checksum
+      working-directory: ./back
+      run: sha256sum tisseo-back > tisseo-back.sha256
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: tisseo-back-linux-amd64
+        path: |
+          back/tisseo-back
+          back/tisseo-back.sha256
+  release:
+    # Only runs for a pushed tag such as v1.0.0
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Download build artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: tisseo-back-linux-amd64
+    - name: Publish GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release create "${{ github.ref_name }}" \
+          tisseo-back tisseo-back.sha256 \
+          --repo "${{ github.repository }}" \
+          --title "${{ github.ref_name }}" \
+          --generate-notes
