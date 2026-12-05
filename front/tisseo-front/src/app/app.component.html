@@ -75,24 +75,6 @@
     max-width: 9.2rem;
   }
 
-  .content {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-  }
-
-  .content h1 {
-    margin-top: 1.75rem;
-  }
-
-  .content p {
-    margin-top: 1.5rem;
-  }
-
-  .content .sub-title {
-    margin-top: 0.5rem;
-  }
-
   .divider {
     width: 1px;
     background: var(--red-to-pink-to-purple-vertical-gradient);
@@ -163,24 +145,54 @@
     fill: var(--gray-900);
   }
 
-  body {
-    padding: 0;
-    margin: 0;
+  .content {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .content h1 {
+    margin-top: 1.75rem;
+  }
+
+  .content p {
+    margin-top: 1.5rem;
+  }
+
+  .content .sub-title {
+    margin-top: 0.5rem;
   }
 
   .main {
-    display: block;
+    display: flex;
     padding: 0;
     margin: 0;
     width: 100%;
+    height: 100dvh;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
   }
 
   .header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
     width: 100%;
+    padding: 20px;
     padding-left: 10px;
+    gap: 12px;
+  }
+  .logo {
+    height: 120px;
+    aspect-ratio: 1/1;
+    object-fit: contain;
   }
 
   .menu {
+    flex: 0 0 auto;
     width: 100%;
     padding: 10px;
     margin-top: 20px;
@@ -192,11 +204,33 @@
     width: 100%;
     display: flex;
     justify-content: center;
+    overflow-y: auto;
+    margin-bottom: 15px;
   }
 
   .title-td {
     padding-left: 0.5rem;
     padding-right: 1rem;
+    vertical-align: top;
+    background-color: #fff;
+  }
+
+  .hour-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: center;
+  }
+
+  .title-td {
+    position: sticky;
+    top: 0;
+  }
+
+  .info {
+    padding-left: 0.25rem;
+    font-style: italic;
+    opacity: 0.75;
   }
 
   @media screen and (max-width: 650px) {
@@ -216,27 +250,34 @@
 <main class="main">
   <div class="content">
     <div class="header">
-      <h1>Tisseo</h1>
-      <p class="sub-title">Horaires</p>
+      <img class="logo" src="assets/logo.png" alt="Logo Tisseo">
+      <div>
+        <h1>Tisseo</h1>
+        <p class="sub-title">Horaires</p>
+      </div>
     </div>
     <div class="menu">
       <select (change)="onSelect($event)">
         <option value="">-- Choisir Arrêt --</option>
-        @for (stop of stops; track stop.id) {
+        @for (stop of stops.object; track stop.id) {
           <option [value]="stop.id">{{ stop.name }}</option>
         }
       </select>
+      <div class="info">(liste récupérée depuis {{ stops.origin }})</div>
     </div>
     <div class="hours">
       <table>
         <thead>
           <tr>
             <td class="title-td"><b>Ligne</b></td>
-            <td class="title-td"><b>Heure de passage</b></td>
+            <td class="title-td">
+              <b>Heure de passage</b> 
+              <div class="info">(horaires récupérés depuis {{ passages.origin }})</div>
+            </td>
           </tr>
         </thead>
         <tbody>
-          @for (p of passages; track $index) {
+          @for (p of passages.object; track $index) {
             <tr>
               <td>{{ p.line }}</td>
               <td>{{ p.time }}</td>

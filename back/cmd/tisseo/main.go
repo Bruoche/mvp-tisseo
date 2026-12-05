@@ -14,12 +14,15 @@ import (
 const EnvServer = "TISSEO_BACK_SERV_NAME"
 const EnvPort = "TISSEO_BACK_PORT"
 
+var Serv string
+
 func main() {
-	serv, ok := getEnv(EnvServer)
+	s, ok := getEnv(EnvServer)
+	Serv = s
 	if !ok {
 		log.Info("Aucun nom de serveur défini.")
 	} else {
-		log.Info("Running on %s.", serv)
+		log.Info("Running on %s.", Serv)
 	}
 	port, ok := getEnv(EnvPort)
 	if !ok {
@@ -30,11 +33,32 @@ func main() {
 		request.MakePath(ext.GET, "/", request.String(request.Index)),
 		request.MakePath(ext.GET, "/health", request.String(GetHealth)),
 		request.MakePath(ext.GET, "/server", request.String(GetServer)),
-		request.MakePath(ext.GET, "/stops", request.Json(stops.All)),
-		request.MakePath(ext.GET, "/stop/:id", request.Json(stops.ListHoursAt)),
-		request.MakePath(ext.GET, "/lines", request.Json(stops.ListLines)),
-		request.MakePath(ext.GET, "/line/:id", request.Json(stops.GetLinePath)),
+		request.MakePath(ext.GET, "/stops", request.Json(sourcedRequest(stops.All))),
+		request.MakePath(ext.GET, "/stop/:id", request.Json(sourcedRequest(stops.ListHoursAt))),
+		request.MakePath(ext.GET, "/lines", request.Json(sourcedRequest(stops.ListLines))),
+		request.MakePath(ext.GET, "/line/:id", request.Json(sourcedRequest(stops.GetLinePath))),
 	)
+}
+
+type sourcedResponse[T any] struct {
+	Origin string `json:"origin"`
+	Object T      `json:"object"`
+}
+
+func Sourced[T any](response T) sourcedResponse[T] {
+	return sourcedResponse[T]{
+		Origin: Serv,
+		Object: response,
+	}
+}
+
+func sourcedRequest[T, H, Q any, PH request.RequestParam[H], PQ request.RequestParam[Q]](
+	handler func(PH, PQ) (T, error),
+) func(PH, PQ) (sourcedResponse[T], error) {
+	return func(h PH, q PQ) (sourcedResponse[T], error) {
+		r, err := handler(h, q)
+		return Sourced(r), err
+	}
 }
 
 func GetServer(*request.NoParam, *request.NoParam) (string, error) {
