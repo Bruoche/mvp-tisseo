@@ -78,8 +78,7 @@
   .content {
     display: flex;
     width: 100%;
-    max-width: 700px;
-    margin-bottom: 3rem;
+    flex-direction: column;
   }
 
   .content h1 {
@@ -88,6 +87,10 @@
 
   .content p {
     margin-top: 1.5rem;
+  }
+
+  .content .sub-title {
+    margin-top: 0.5rem;
   }
 
   .divider {
@@ -160,8 +163,40 @@
     fill: var(--gray-900);
   }
 
+  body {
+    padding: 0;
+    margin: 0;
+  }
+
+  .main {
+    display: block;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+
   .header {
-    width: 100vm;
+    width: 100%;
+    padding-left: 10px;
+  }
+
+  .menu {
+    width: 100%;
+    padding: 10px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hours {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .title-td {
+    padding-left: 0.5rem;
+    padding-right: 1rem;
   }
 
   @media screen and (max-width: 650px) {
@@ -182,7 +217,7 @@
   <div class="content">
     <div class="header">
       <h1>Tisseo</h1>
-      <p>Horaires</p>
+      <p class="sub-title">Horaires</p>
     </div>
     <div class="menu">
       <select (change)="onSelect($event)">
@@ -196,8 +231,8 @@
       <table>
         <thead>
           <tr>
-            <td><b>Ligne</b></td>
-            <td><b>Heure de passage</b></td>
+            <td class="title-td"><b>Ligne</b></td>
+            <td class="title-td"><b>Heure de passage</b></td>
           </tr>
         </thead>
         <tbody>
