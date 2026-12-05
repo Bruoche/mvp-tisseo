@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import bootstrap from './src/main.server';
 
+const BACKEND = process.env['TISSEO_FRONT_BACK_URL'] ?? 'http://127.0.0.1:8080'
+
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
   const server = express();
@@ -17,17 +19,24 @@ export function app(): express.Express {
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
+  server.get('/api/stops', async (_req, res) => {
+      const r = await fetch(`${BACKEND}/stops`);
+      res.status(r.status).json(await r.json());
+  });
+  server.get('/api/stop/:id', async (req, res) => {
+    const r = await fetch(`${BACKEND}/stop/${encodeURIComponent(req.params.id)}`);
+    res.status(r.status).json(await r.json());
+  });
+  
   // Example Express Rest API endpoints
   // server.get('/api/**', (req, res) => { });
   // Serve static files from /browser
   server.get('*.*', express.static(browserDistFolder, {
     maxAge: '1y'
   }));
-
   // All regular routes use the Angular engine
   server.get('*', (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
-
     commonEngine
       .render({
         bootstrap,
