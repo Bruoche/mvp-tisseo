@@ -26,8 +26,9 @@ func main() {
 		log.Debug("No port given at environnement variable %s", EnvPort)
 		port = "8080"
 	}
-	request.Serve("localhost:"+port, false,
+	request.Serve(":"+port, false,
 		request.MakePath(ext.GET, "/", request.String(request.Index)),
+		request.MakePath(ext.GET, "/health", request.String(GetHealth)),
 		request.MakePath(ext.GET, "/server", request.String(GetServer)),
 		request.MakePath(ext.GET, "/stops/", request.Json(stops.All)),
 		request.MakePath(ext.GET, "/stop/:id", request.Json(stops.ListHoursAt)),
@@ -43,6 +44,10 @@ func GetServer(*request.NoParam, *request.NoParam) (string, error) {
 		}
 	}
 	return server, nil
+}
+
+func GetHealth(*request.NoParam, *request.NoParam) (string, error) {
+	return "ok", nil
 }
 
 func getEnv(key string) (string, bool) {
