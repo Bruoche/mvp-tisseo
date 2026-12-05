@@ -3,56 +3,15 @@ package stops
 import (
 	"fmt"
 	"math/rand"
+	"slices"
 
 	"github.com/Bruoche/messagerie-tr/pkg/request"
-	"github.com/gin-gonic/gin"
 )
-
-const MinsPerHours = 60
-
-type minutes int
-
-func At(hour int, mins minutes) minutes {
-	return minutes(hour*MinsPerHours) + mins
-}
-
-func (mins minutes) ToString() string {
-	hours := mins / MinsPerHours
-	format := "%dh%02d"
-	days := hours / 24
-	if days > 0 {
-		format = fmt.Sprintf("%dj", days) + "%02dh%02d"
-	}
-	return fmt.Sprintf(format, hours%24, mins%MinsPerHours)
-}
-
-type Stop struct {
-	ID     string
-	Name   string
-	Passes []minutes
-}
-
-func makeStop(id int, name string, passes []minutes) Stop {
-	return Stop{
-		ID:     fmt.Sprintf("S31%03d", id),
-		Name:   name,
-		Passes: passes,
-	}
-}
 
 func Stops(names ...string) []Stop {
 	stops := make([]Stop, len(names))
 	for id, name := range names {
-		start := At(7, minutes(rand.Intn(150)))
-		nbPasses := 10 + rand.Intn(10)
-		frequency := 5 + rand.Intn(40)
-		passes := make([]minutes, nbPasses)
-		i := 0
-		for i < nbPasses {
-			passes[i] = start + minutes(frequency*i)
-			i++
-		}
-		stops[id] = makeStop(id+1, name, passes)
+		stops[id] = makeStop(id+1, name)
 	}
 	return stops
 }
@@ -75,24 +34,23 @@ var stops = Stops(
 	"Clommes",
 )
 
-var _ request.Loadable = &Stop{}
-
-func (q *Stop) Load(c *gin.Context) error {
-	id, err := request.RequireParam(c, "id")
-	if err != nil {
-		return err
+func Lines(stops []Stop, nb int) []Line {
+	lines := make([]Line, nb)
+	candidates := slices.Clone(stops)
+	minStops := min(5, len(candidates))
+	maxStops := min(20, len(candidates))
+	randRange := maxStops - minStops
+	for i := range nb {
+		rand.Shuffle(len(stops), func(i, j int) {
+			candidates[i], candidates[j] = candidates[j], candidates[i]
+		})
+		served := candidates[:minStops+rand.Intn(randRange)]
+		lines[i] = RandomLine(fmt.Sprintf("L%d", i+1), served[0], served[1:]...)
 	}
-	for _, stop := range stops {
-		if stop.ID == id {
-			*q = stop
-			return nil
-		}
-	}
-	return &request.ErrorResponse{
-		Code: 404,
-		Err:  fmt.Sprintf("L'arrêt \"%s\" n'a pas été trouvé.", id),
-	}
+	return lines
 }
+
+var lines = Lines(stops, 10)
 
 type StopResponse struct {
 	ID   string `json:"id"`
@@ -110,10 +68,36 @@ func All(*request.NoParam, *request.NoParam) ([]StopResponse, error) {
 	return response, nil
 }
 
-func ListHoursAt(_ *request.NoParam, stop *Stop) ([]string, error) {
-	passes := make([]string, len(stop.Passes))
-	for i, pass := range stop.Passes {
-		passes[i] = pass.ToString()
+type Pass struct {
+	line string
+	time minutes
+}
+
+type PassResponse struct {
+	Line string `json:"line"`
+	Time string `json:"time"`
+}
+
+func ListHoursAt(_ *request.NoParam, stop *Stop) ([]PassResponse, error) {
+	passes := []Pass{}
+	for _, line := range lines {
+		passTimes := line.StopsAt(stop.ID)
+		for _, time := range passTimes {
+			passes = append(passes, Pass{
+				line: line.Name,
+				time: time,
+			})
+		}
 	}
-	return passes, nil
+	slices.SortFunc(passes, func(first Pass, second Pass) int {
+		return int(first.time - second.time)
+	})
+	response := make([]PassResponse, len(passes))
+	for i, pass := range passes {
+		response[i] = PassResponse{
+			Line: pass.line,
+			Time: pass.time.ToString(),
+		}
+	}
+	return response, nil
 }
