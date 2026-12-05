@@ -32,6 +32,8 @@ func main() {
 		request.MakePath(ext.GET, "/server", request.String(GetServer)),
 		request.MakePath(ext.GET, "/stops/", request.Json(stops.All)),
 		request.MakePath(ext.GET, "/stop/:id", request.Json(stops.ListHoursAt)),
+		request.MakePath(ext.GET, "/lines", request.Json(stops.ListLines)),
+		request.MakePath(ext.GET, "/line/:id", request.Json(stops.GetLinePath)),
 	)
 }
 

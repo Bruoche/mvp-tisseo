@@ -50,6 +50,8 @@ type Line struct {
 	StartTimes []minutes
 }
 
+var _ request.Loadable = &Line{}
+
 func RandomLine(name string, first Stop, stops ...Stop) Line {
 	path := make([]Path, len(stops))
 	for i, stop := range stops {
@@ -58,9 +60,9 @@ func RandomLine(name string, first Stop, stops ...Stop) Line {
 			destination: stop,
 		}
 	}
-	depart := At(6, minutes(rand.Intn(180)))
+	depart := At(6, minutes(rand.Intn(250)))
 	frequency := 5 + rand.Intn(40)
-	nbStarts := 5 + rand.Intn(10)
+	nbStarts := 5 + rand.Intn(15)
 	starts := make([]minutes, nbStarts)
 	for i := range nbStarts {
 		starts[i] = depart + minutes(frequency*i)
@@ -69,6 +71,24 @@ func RandomLine(name string, first Stop, stops ...Stop) Line {
 		Name:       name,
 		Start:      first,
 		StartTimes: starts,
+		Path:       path,
+	}
+}
+
+func (q *Line) Load(c *gin.Context) error {
+	id, err := request.RequireParam(c, "id")
+	if err != nil {
+		return err
+	}
+	for _, line := range lines {
+		if line.Name == id {
+			*q = line
+			return nil
+		}
+	}
+	return &request.ErrorResponse{
+		Code: 404,
+		Err:  fmt.Sprintf("Line \"%s\" could not be found.", id),
 	}
 }
 

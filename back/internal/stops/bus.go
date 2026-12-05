@@ -50,7 +50,7 @@ func Lines(stops []Stop, nb int) []Line {
 	return lines
 }
 
-var lines = Lines(stops, 10)
+var lines = Lines(stops, 5)
 
 type StopResponse struct {
 	ID   string `json:"id"`
@@ -98,6 +98,23 @@ func ListHoursAt(_ *request.NoParam, stop *Stop) ([]PassResponse, error) {
 			Line: pass.line,
 			Time: pass.time.ToString(),
 		}
+	}
+	return response, nil
+}
+
+func ListLines(*request.NoParam, *request.NoParam) ([]string, error) {
+	response := make([]string, len(lines))
+	for i, line := range lines {
+		response[i] = line.Name
+	}
+	return response, nil
+}
+
+func GetLinePath(_ *request.NoParam, q *Line) ([]Stop, error) {
+	response := make([]Stop, len(q.Path)+1)
+	response[0] = q.Start
+	for i, path := range q.Path {
+		response[i+1] = path.destination
 	}
 	return response, nil
 }
