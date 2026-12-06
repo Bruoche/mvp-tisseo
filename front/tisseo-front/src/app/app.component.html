@@ -46,7 +46,7 @@
 
   h1 {
     font-size: 3.125rem;
-    color: var(--gray-900);
+    color: var(--text);
     font-weight: 500;
     line-height: 100%;
     letter-spacing: -0.125rem;
@@ -166,6 +166,7 @@
   }
 
   .main {
+    background: linear-gradient(to bottom right, var(--primary), var(--secondary));
     display: flex;
     padding: 0;
     margin: 0;
@@ -177,6 +178,7 @@
   }
 
   .header {
+    position: relative;
     display: flex;
     flex: 0 0 auto;
     align-items: stretch;
@@ -184,6 +186,9 @@
     padding: 20px;
     padding-left: 10px;
     gap: 12px;
+    background-color: var(--background);
+    margin-bottom: 30px;
+    z-index: 3;
   }
   .logo {
     height: 120px;
@@ -195,41 +200,119 @@
     text-align: right;
     padding-right: 20px;
   }
+  .header svg {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    height: 30px;
+    display: block;
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.1));
+    clip-path: inset(0 -20px -20px -20px);
+  }
 
   .menu {
     flex: 0 0 auto;
     width: 100%;
     padding: 10px;
-    margin-top: 20px;
+    margin-top: -30px;
+    padding-top: 55px;
+    padding-bottom: 0px;
+    margin-bottom: 30px;
     display: flex;
     justify-content: center;
+    background: linear-gradient(to right, var(--primary-light) 60%, var(--secondary-light));
+    position: relative;
+    z-index: 2;
+  }
+  .menu svg {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    height: 33px;
+    display: block;
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.2));
+    clip-path: inset(0 -30px -30px -30px);
   }
 
   .hours {
+    position: relative;
     width: 100%;
     display: flex;
-    justify-content: center;
-    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
     margin-bottom: 15px;
+    margin-top: -30px;
+    padding-top: 40px;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 15px), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 15px), transparent); 
+   }
+  .band {
+    position: absolute;
+    top: 0px;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    --tint: color-mix(in srgb, var(--primary) 50%, transparent);
+    background: 
+      linear-gradient(var(--tint), var(--tint)),
+      linear-gradient(to left, var(--primary-light) 20%, var(--secondary-light));
+    z-index: 1;
+  }
+  .band svg {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    display: block;
+    transform: scaleX(-1);
+    filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.3));
+    clip-path: inset(0 -20px -20px -20px);
   }
 
-  .title-td {
-    padding-left: 0.5rem;
-    padding-right: 1rem;
-    vertical-align: top;
-    background-color: #fff;
-  }
-
-  .hour-list {
+  .scroll {
+    display: flex;
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     justify-content: center;
+    scrollbar-color: #fff transparent;
+    scrollbar-width: thin;
+  }
+  .title-td {
+    padding-left: 0.5rem;
+    padding-right: 1rem;
+    vertical-align: top;
+    z-index: 2;
+  }
+  .padding-row {
+    padding-top: 30px;
+  }
+  table {
+    margin-left: auto;
+    margin-right: auto;
+    border-spacing: 5px 1px;
   }
 
   .title-td {
     position: sticky;
     top: 0;
+  }
+  .td-hour {
+    --td-bg: color-mix(in srgb, var(--background) 50%, transparent);
+    background-color: var(--td-bg);
+  }
+  .td-left {
+    text-align: right;
+    padding-right: 5px;
+    background: linear-gradient(to left, var(--td-bg) 70%, transparent);
+  }
+  .td-right {
+    padding-left: 5px;
+    background: linear-gradient(to right, var(--td-bg) 60%, transparent);
   }
 
   .info {
@@ -263,6 +346,9 @@
       <div class="info right-side">
         <server-name />
       </div>
+      <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+        <path d="M0,0 L0,50 C220,120 520,120 880,60 C1060,30 1180,0 1440,0 L1440,0 Z" fill="var(--background)"/>
+      </svg>
     </div>
     <div class="menu">
       <select (change)="onSelect($event)">
@@ -272,27 +358,57 @@
         }
       </select>
       <div class="info">(liste récupérée depuis {{ stops.origin }})</div>
+      <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+         <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0.6" style="stop-color: var(--primary-light)"/>
+            <stop offset="1" style="stop-color: var(--secondary-light)"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,0 L0,50 C300,50 600,100 910,100 C1200,100 1300,20 1440,20 L1440,0 Z" fill="url(#g1)"/>
+      </svg>
     </div>
     <div class="hours">
-      <table>
-        <thead>
-          <tr>
-            <td class="title-td"><b>Ligne</b></td>
-            <td class="title-td">
-              <b>Heure de passage</b> 
-              <div class="info">(horaires récupérés depuis {{ passages.origin }})</div>
-            </td>
-          </tr>
-        </thead>
+      <div class="band">
+        <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0.2" style="stop-color: var(--primary-light)"/>
+              <stop offset="1" style="stop-color: var(--secondary-light)"/>
+            </linearGradient>
+            <path id="p2" d="M0,0 L0,50 C220,120 520,120 880,60 C1060,30 1180,0 1440,0 L1440,0 Z"/>
+          </defs>
+          <use href="#p2" fill="url(#g2)"/>
+          <use href="#p2" style="fill: var(--primary); fill-opacity: 0.5"/>
+        </svg>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr>
+          <td class="title-td"><b>Ligne</b></td>
+          <td class="title-td">
+            <b>Heure de passage</b> 
+            <div class="info">(horaires récupérés depuis {{ passages.origin }})</div>
+          </td>
+        </tr></thead>
         <tbody>
-          @for (p of passages.object; track $index) {
+          @if (passages.object.length > 0) {
             <tr>
-              <td>{{ p.line }}</td>
-              <td>{{ p.time }}</td>
+              <td class="padding-row td-hour td-left"></td>
+              <td class="padding-row td-hour td-right"></td>
+            </tr>
+            @for (p of passages.object; track $index) {
+              <tr>
+                <td class="td-hour td-left">{{ p.line }}</td>
+                <td class="td-hour td-right">{{ p.time }}</td>
+              </tr>
+            }
+            <tr>
+              <td class="padding-row td-hour td-left"></td>
+              <td class="padding-row td-hour td-right"></td>
             </tr>
           }
         </tbody>
-      </table>
+      </table></div>
     </div>
   </div>
 </main>

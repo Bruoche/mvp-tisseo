@@ -1,5 +1,14 @@
 /* You can add global styles to this file, and also import other style files */
 
+  :root {
+    --primary: #d9156e;
+    --secondary: #e06720;
+    --primary-light: #e082a2;
+    --secondary-light: #edb4a2;
+    --background: white;
+    --text: #2d1f65;
+    --shading: #2d1f65;
+  }
 
   html, body {
     padding: 0;
