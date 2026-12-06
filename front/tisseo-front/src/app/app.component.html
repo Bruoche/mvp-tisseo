@@ -166,7 +166,7 @@
   }
 
   .main {
-    background-color: red;
+    background: linear-gradient(to bottom right, var(--primary), var(--secondary));
     display: flex;
     padding: 0;
     margin: 0;
@@ -186,7 +186,7 @@
     padding: 20px;
     padding-left: 10px;
     gap: 12px;
-    background-color: #fff;
+    background-color: var(--background);
     margin-bottom: 30px;
     z-index: 2;
   }
@@ -207,6 +207,8 @@
     width: 100%;
     height: 30px;
     display: block;
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.1));
+    clip-path: inset(0 -20px -20px -20px);
   }
 
   .menu {
@@ -219,7 +221,7 @@
     margin-bottom: 30px;
     display: flex;
     justify-content: center;
-    background-color: orange;
+    background: linear-gradient(to right, var(--primary-light) 60%, var(--secondary-light));
     position: relative;
     z-index: 1;
   }
@@ -230,6 +232,8 @@
     width: 100%;
     height: 30px;
     display: block;
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.2));
+    clip-path: inset(0 -20px -20px -20px);
   }
 
   .hours {
@@ -249,7 +253,10 @@
     left: 0;
     width: 100%;
     height: 80px;
-    background-color: #fff;
+    --tint: color-mix(in srgb, var(--primary) 50%, transparent);
+    background: 
+      linear-gradient(var(--tint), var(--tint)),
+      linear-gradient(to left, var(--primary-light) 20%, var(--secondary-light));
     z-index: 0;
   }
   .band svg {
@@ -260,6 +267,8 @@
     height: 30px;
     display: block;
     transform: scaleX(-1);
+    filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.3));
+    clip-path: inset(0 -20px -20px -20px);
   }
 
   .scroll {
@@ -319,7 +328,7 @@
         <server-name />
       </div>
       <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
-        <path d="M0,0 L0,50 C220,120 520,120 880,60 C1060,30 1180,0 1440,0 L1440,0 Z" fill="#fff"/>
+        <path d="M0,0 L0,50 C220,120 520,120 880,60 C1060,30 1180,0 1440,0 L1440,0 Z" fill="var(--background)"/>
       </svg>
     </div>
     <div class="menu">
@@ -331,13 +340,27 @@
       </select>
       <div class="info">(liste récupérée depuis {{ stops.origin }})</div>
       <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
-        <path d="M0,0 L0,50 C360,30 680,110 820,110 C1160,110 1280,20 1440,20 L1440,0 Z" fill="orange"/>
+         <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0.6" style="stop-color: var(--primary-light)"/>
+            <stop offset="1" style="stop-color: var(--secondary-light)"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,0 L0,50 C360,30 680,110 820,110 C1160,110 1280,20 1440,20 L1440,0 Z" fill="url(#g1)"/>
       </svg>
     </div>
     <div class="hours">
       <div class="band">
         <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
-          <path d="M0,0 L0,50 C220,120 520,120 880,60 C1060,30 1180,0 1440,0 L1440,0 Z" fill="#fff"/>
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0.2" style="stop-color: var(--primary-light)"/>
+              <stop offset="1" style="stop-color: var(--secondary-light)"/>
+            </linearGradient>
+            <path id="p2" d="M0,0 L0,50 C220,120 520,120 880,60 C1060,30 1180,0 1440,0 L1440,0 Z"/>
+          </defs>
+          <use href="#p2" fill="url(#g2)"/>
+          <use href="#p2" style="fill: var(--primary); fill-opacity: 0.5"/>
         </svg>
       </div>
       <div class="scroll"><table>
