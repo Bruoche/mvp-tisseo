@@ -1,5 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
 
+  :root {
+    --test: orange;
+  }
 
   html, body {
     padding: 0;
