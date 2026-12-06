@@ -4,6 +4,7 @@ import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import bootstrap from './src/main.server';
+import { hostname } from 'node:os'
 
 const BACKEND = process.env['TISSEO_FRONT_BACK_URL'] ?? 'http://127.0.0.1:8080'
 
@@ -15,6 +16,11 @@ export function app(): express.Express {
   const indexHtml = join(serverDistFolder, 'index.server.html');
 
   const commonEngine = new CommonEngine();
+
+  server.get('/server.name.json', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ name: process.env['TISSEO_FRONT_SERVER_NAME'] || hostname() })
+  })
 
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);

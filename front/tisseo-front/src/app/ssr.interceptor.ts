@@ -4,7 +4,8 @@ import { isPlatformServer } from '@angular/common';
 
 export const ssrUrlInterceptor: HttpInterceptorFn = (req, next) => {
   if (isPlatformServer(inject(PLATFORM_ID)) && req.url.startsWith('/api/')) {
-    return next(req.clone({ url: `http://127.0.0.1:8080${req.url.replace(/^\/api/, '')}` }));
+    const backend = process.env['TISSEO_FRONT_BACK_URL'] || 'http://127.0.0.1:8080'
+    return next(req.clone({ url: backend + req.url.replace(/^\/api/, '') }));
   }
   return next(req);
 };
