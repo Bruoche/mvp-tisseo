@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Stop, Passage, StopService, AllResponse, StopsResponse } from './stop.service';
+import { StopService, AllResponse, StopsResponse } from './stop.service';
 import { ServerInfoComponent } from './server.component';
 
 @Component({
